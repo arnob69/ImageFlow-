@@ -1,0 +1,42 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Render</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v={{ v_css }}">
+</head>
+<body class="if-render">
+  <div class="if-stage" id="stage"></div>
+  {{ config|json_script:"if-config" }}
+  {{ project|json_script:"if-project" }}
+  <script src="{% static 'js/scene.js' %}?v={{ v_scene }}"></script>
+  <script>
+    (function () {
+      var project = JSON.parse(document.getElementById("if-project").textContent);
+      var stage = document.getElementById("stage");
+      var aspect = window.innerWidth / window.innerHeight;
+      stage.style.setProperty("--bg", project.bg);
+      stage.appendChild(ImageFlow.build(project.scene, project.options, project.images, { aspect: aspect, loop: project.loop }));
+
+      // Wait for every image so the first frame is complete.
+      var imgs = Array.prototype.slice.call(stage.querySelectorAll("img"));
+      var done = imgs.map(function (img) {
+        return img.decode ? img.decode().catch(function () {}) : Promise.resolve();
+      });
+      Promise.all(done).then(function () {
+        ImageFlow.animations(stage).forEach(function (a) { a.pause(); });
+        window.__ifReady = true;
+      });
+
+      // Jump every animation to an exact time and wait for the frame to paint.
+      window.__ifSeek = function (ms) {
+        ImageFlow.animations(stage).forEach(function (a) { a.pause(); a.currentTime = ms; });
+        return new Promise(function (resolve) {
+          requestAnimationFrame(function () { requestAnimationFrame(resolve); });
+        });
+      };
+    })();
+  </script>
+</body>
+</html>

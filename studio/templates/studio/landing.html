@@ -1,0 +1,217 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>{{ title }}</title>
+  <meta name="description" content="Image Flow turns your screenshots, photos and designs into smooth looping motion. Pick a template, tweak it and export.">
+  {% include "studio/_head.html" %}
+</head>
+<body class="if-landing" id="top">
+  {% include "studio/_icons.html" %}
+
+  <header class="if-header">
+    <a class="if-brand" href="{% url 'landing' %}"><span class="if-brand-mark"></span>{{ brand }}</a>
+    <nav class="if-nav" aria-label="Main">
+      <a class="txt-flipping if-navlink" href="#how" data-text="How it works"><span>How it works</span></a>
+      <a class="txt-flipping if-navlink" href="#templates" data-text="Templates"><span>Templates</span></a>
+      <a class="txt-flipping if-navlink" href="#reviews" data-text="Reviews"><span>Reviews</span></a>
+      <a class="txt-flipping if-navlink" href="#faq" data-text="FAQ"><span>FAQ</span></a>
+      <a class="txt-flipping if-hbtn if-hbtn--primary if-hbtn--sm" href="{% url 'studio' %}" data-text="Open studio &rarr;"><span>Open studio &rarr;</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="if-wrap if-hero">
+      <h1>Turn your images into <em class="if-accent">looping motion</em></h1>
+      <p class="if-hero-lead">Drop in screenshots, photos or designs. Pick a template, tweak it, and export a smooth video that repeats forever.</p>
+
+      <div class="if-proof">
+        <div class="if-avatars" aria-hidden="true">
+          {% for letter in social.initials %}<span class="if-avatar">{{ letter }}</span>{% endfor %}
+        </div>
+        <div class="if-stars" role="img" aria-label="Five out of five stars">
+          {% for n in "12345" %}<svg class="if-icon" aria-hidden="true"><use href="#i-star"></use></svg>{% endfor %}
+        </div>
+        <span class="if-proof-text">{{ social.line }}</span>
+      </div>
+
+      <div class="if-hero-actions">
+        <a class="txt-flipping if-hbtn if-hbtn--primary" href="{% url 'studio' %}" data-text="Open the studio &rarr;"><span>Open the studio &rarr;</span></a>
+        <a class="txt-flipping if-hbtn" href="#how" data-text="See how it works"><span>See how it works</span></a>
+      </div>
+
+      <div class="if-hero-preview">
+        <span class="if-live">Live preview</span>
+        <div class="if-stage" data-mount data-play data-template="{{ hero_template }}" data-count="14" data-aspect="1.7778" data-bg="{{ hero_bg }}" data-options="{{ hero_options }}" role="img" aria-label="Live preview of a looping image flow"></div>
+      </div>
+    </section>
+
+    <section class="if-wrap if-section" id="how">
+      <div class="if-section-head if-reveal">
+        <span class="if-label">How it works</span>
+        <h2>From images to a finished loop in three steps</h2>
+        <p>No sign-up and nothing to install. Open the studio and you are ready to go.</p>
+      </div>
+      <ol class="if-how">
+        <li class="if-how-card if-reveal">
+          <div class="if-how-art">
+            <span class="if-how-num">01</span>
+            <div class="if-art-grid" aria-hidden="true">
+              {% for s in config.samples|slice:":5" %}<img src="{{ s.url }}" alt="" loading="lazy">{% endfor %}
+              <span class="if-art-add"><svg class="if-icon"><use href="#i-plus"></use></svg></span>
+            </div>
+          </div>
+          <div class="if-how-body">
+            <h3>Add your images</h3>
+            <p>Upload your own pictures, or start with the sample images to see how everything looks.</p>
+            <div class="if-how-tags"><span class="badge">JPG</span><span class="badge">PNG</span><span class="badge">WebP</span></div>
+          </div>
+        </li>
+        <li class="if-how-card if-reveal">
+          <div class="if-how-art">
+            <span class="if-how-num">02</span>
+            <div class="if-art-tpl" aria-hidden="true">
+              <div class="if-stage" data-mount data-play data-template="coverflow" data-count="8" data-aspect="1.7778" data-bg="#FFFFFF"></div>
+              <div class="if-art-tpl-row">
+                <span class="if-head" style="font-size:12px;letter-spacing:.05em">Coverflow</span>
+                <span class="badge">Change</span>
+              </div>
+            </div>
+          </div>
+          <div class="if-how-body">
+            <h3>Pick a template</h3>
+            <p>Rings, globes, grids and more. Every preview moves, so you see the result before you choose.</p>
+            <div class="if-how-tags"><span class="badge">{{ config.templates|length }} templates</span></div>
+          </div>
+        </li>
+        <li class="if-how-card if-reveal">
+          <div class="if-how-art">
+            <span class="if-how-num">03</span>
+            <div class="if-art-tweak" aria-hidden="true">
+              <div class="if-art-slider"><div><span>Image size</span><span class="if-muted">24</span></div><div class="if-art-track" style="--v:55%"><i></i></div></div>
+              <div class="if-art-slider"><div><span>Tilt</span><span class="if-muted">-18&deg;</span></div><div class="if-art-track" style="--v:35%"><i></i></div></div>
+              <div class="if-art-slider"><div><span>Spacing</span><span class="if-muted">12%</span></div><div class="if-art-track" style="--v:70%"><i></i></div></div>
+              <div class="if-art-export"><svg class="if-icon"><use href="#i-download"></use></svg>Export MP4</div>
+            </div>
+          </div>
+          <div class="if-how-body">
+            <h3>Tweak and export</h3>
+            <p>Change size, speed, tilt and colors with simple sliders. Then export an MP4 or a GIF.</p>
+            <div class="if-how-tags"><span class="badge">MP4</span><span class="badge">GIF</span></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="if-wrap if-section" id="templates">
+      <div class="if-section-head if-reveal">
+        <span class="if-label">Templates</span>
+        <h2>Pick a look to start from</h2>
+        <p>Every template is already moving. Rest on one to see what it is, then open it in the studio.</p>
+      </div>
+      <div class="if-bento-wrap">
+        <div class="if-bento">
+          {% for t in bento %}
+          <a class="if-bcard {{ t.span }}" href="{% url 'studio' %}?t={{ t.id }}" aria-label="{{ t.name }}: open it in the studio">
+            <div class="if-stage" data-mount data-play data-template="{{ t.id }}" data-count="12" data-bg="{{ t.bg }}" data-options="{{ t.options }}"></div>
+            <div class="if-binfo">
+              <span class="if-bname">{{ t.name }}</span>
+              <span class="if-bdesc">{{ t.description }}</span>
+              <span class="if-bopen">Open it in the studio.</span>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="if-section" id="reviews">
+      <div class="if-wrap">
+        <div class="if-section-head if-reveal">
+          <span class="if-label">Reviews</span>
+          <h2>What people say</h2>
+          <p>Hover to pause and read.</p>
+        </div>
+      </div>
+      <div class="if-wall">
+        {% for row in review_rows %}
+        <div class="if-rrow{% if forloop.counter0|divisibleby:2 %}{% else %} if-rrow--rev{% endif %}">
+          {% for copy in copies %}{% for r in row %}
+          <figure class="if-review{% if forloop.first and forloop.parentloop.first %} if-review--accent{% endif %}"{% if not forloop.parentloop.first %} aria-hidden="true"{% endif %}>
+            <div class="if-stars">
+              {% for n in "12345" %}<svg class="if-icon" aria-hidden="true"><use href="#i-star"></use></svg>{% endfor %}
+            </div>
+            <blockquote>{{ r.quote }}</blockquote>
+            <figcaption class="if-person">
+              <span class="if-avatar" aria-hidden="true">{{ r.name|slice:":1" }}</span>
+              <span><strong>{{ r.name }}</strong><span class="if-caption">{{ r.role }}</span></span>
+            </figcaption>
+          </figure>
+          {% endfor %}{% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="if-wrap if-section" id="faq">
+      <div class="if-faq">
+        <div class="if-section-head if-reveal">
+          <span class="if-label">FAQ</span>
+          <h2>Questions, answered</h2>
+          <p>Cannot find what you are looking for? Open the studio and try it. It takes about a minute.</p>
+          <a class="txt-flipping if-hbtn if-hbtn--primary if-faq-more" href="{% url 'studio' %}" data-text="Open the studio &rarr;"><span>Open the studio &rarr;</span></a>
+        </div>
+        <div>
+          {% for item in faq %}
+          <details class="if-qa" name="faq"{% if forloop.first %} open{% endif %}>
+            <summary>{{ item.q }}<span class="plus" aria-hidden="true"></span></summary>
+            <p>{{ item.a }}</p>
+          </details>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="if-footer">
+    <div class="if-wrap">
+      <div class="if-footer-top">
+        <div class="if-footer-cta">
+          <h2>Ready to make your first flow?</h2>
+          <p>Open the studio and try it with sample images. No sign-up needed.</p>
+          <a class="txt-flipping if-hbtn if-hbtn--primary" href="{% url 'studio' %}" data-text="Open the studio &rarr;"><span>Open the studio &rarr;</span></a>
+        </div>
+        <nav class="if-footer-cols" aria-label="Footer">
+          <div class="if-footer-col">
+            <span class="if-label">Product</span>
+            <a class="txt-flipping" href="{% url 'studio' %}" data-text="Studio"><span>Studio</span></a>
+            <a class="txt-flipping" href="#templates" data-text="Templates"><span>Templates</span></a>
+            <a class="txt-flipping" href="#how" data-text="How it works"><span>How it works</span></a>
+          </div>
+          <div class="if-footer-col">
+            <span class="if-label">Help</span>
+            <a class="txt-flipping" href="#reviews" data-text="Reviews"><span>Reviews</span></a>
+            <a class="txt-flipping" href="#faq" data-text="FAQ"><span>FAQ</span></a>
+          </div>
+          <div class="if-footer-col">
+            <span class="if-label">Export</span>
+            <span class="if-footer-static">MP4 video</span>
+            <span class="if-footer-static">GIF</span>
+            <span class="if-footer-static">Square, wide, tall</span>
+          </div>
+        </nav>
+      </div>
+
+      <div class="if-footer-bottom">
+        <a class="if-brand" href="{% url 'landing' %}"><span class="if-brand-mark"></span>{{ brand }}</a>
+        <span class="if-caption">&copy; {% now "Y" %} {{ brand }}. Looping motion from your own images.</span>
+        <a class="txt-flipping if-navlink" href="#top" data-text="Back to top &uarr;"><span>Back to top &uarr;</span></a>
+      </div>
+      <span class="if-footer-mark" aria-hidden="true">Image <span>Flow</span></span>
+    </div>
+  </footer>
+
+  {{ config|json_script:"if-config" }}
+  <script src="{% static 'js/scene.js' %}?v={{ v_scene }}"></script>
+  <script src="{% static 'js/landing.js' %}?v={{ v_landing }}"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>{{ title }}</title>
+  <meta name="robots" content="noindex">
+  {% include "studio/_head.html" %}
+</head>
+<body class="if-app" data-max-images="{{ max_images }}" data-max-mb="{{ max_upload_mb }}">
+  {% include "studio/_icons.html" %}
+
+  <div class="if-layout" id="layout" data-panel="images">
+
+    <!-- Left: Images -->
+    <aside class="if-panel if-panel--left" aria-label="Images">
+      <div class="if-panel-brand">
+        <a class="if-brand" href="{% url 'landing' %}" title="Back to the home page"><span class="if-brand-mark"></span>{{ brand }}</a>
+      </div>
+      <div class="if-ptabs">
+        <span class="if-ptab">Images</span>
+        <div class="if-ptools">
+          <button class="if-iconbtn" id="btn-shuffle" type="button" title="Shuffle order" aria-label="Shuffle order"><svg class="if-icon" aria-hidden="true"><use href="#i-shuffle"></use></svg></button>
+          <button class="if-iconbtn" id="btn-samples" type="button" title="Use sample images" aria-label="Use sample images"><svg class="if-icon" aria-hidden="true"><use href="#i-image"></use></svg></button>
+          <button class="if-iconbtn" id="btn-clear" type="button" title="Remove all images" aria-label="Remove all images"><svg class="if-icon" aria-hidden="true"><use href="#i-trash"></use></svg></button>
+        </div>
+      </div>
+      <div class="if-panel-body">
+        <div class="if-count">
+          <span class="if-label" id="img-count">0 images</span>
+          <span class="badge" id="img-source">Samples</span>
+        </div>
+        <div class="if-thumbs" id="thumbs"></div>
+        <p class="if-tip">Tip: 6 to 12 images work best. With fewer, they repeat to fill the template. Drag a picture to change the order, or drop files anywhere on this page.</p>
+        <input id="file" class="if-sr" type="file" accept="image/*" multiple tabindex="-1">
+      </div>
+    </aside>
+
+    <!-- Center: stage -->
+    <main class="if-main">
+      <div class="if-canvas">
+        <div class="if-stagewrap">
+          <div class="if-stage" id="stage" style="--ar:1" role="img" aria-label="Live preview of your flow"></div>
+          <div class="if-stage-hint" id="stage-hint" hidden>Drop images to add them</div>
+        </div>
+      </div>
+      <div class="if-transport">
+        <button class="btn btn-icon" id="btn-play" type="button" aria-label="Pause"><svg class="if-icon" aria-hidden="true"><use href="#i-pause"></use></svg></button>
+        <input class="if-scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Loop position">
+        <span class="if-time" id="time">0:00 / 0:16</span>
+      </div>
+    </main>
+
+    <!-- Right: Tweak -->
+    <aside class="if-panel if-panel--right" aria-label="Tweak">
+      <div class="if-ptabs">
+        <span class="if-ptab">Tweak</span>
+        <div class="if-ptools">
+          <button class="btn btn-primary btn-sm" id="btn-export" type="button"><svg class="if-icon" aria-hidden="true"><use href="#i-download"></use></svg>Export</button>
+        </div>
+      </div>
+
+      <div class="if-panel-body">
+        <div class="if-stack">
+          <div class="if-current" id="current">
+            <div class="if-current-row">
+              <div class="if-stage" id="current-stage" style="--ar:1" aria-hidden="true"></div>
+              <div class="if-current-info">
+                <span class="if-label">Template</span>
+                <strong id="current-name">Orbit Ring</strong>
+                <span class="if-caption" id="current-desc"></span>
+              </div>
+            </div>
+            <button class="btn" id="btn-change-template" type="button" aria-haspopup="dialog"><svg class="if-icon" aria-hidden="true"><use href="#i-list"></use></svg>Change template</button>
+          </div>
+
+          <div class="if-field">
+            <label for="if-title">Project name</label>
+            <input id="if-title" class="if-input" type="text" value="Untitled flow" maxlength="60" autocomplete="off">
+          </div>
+
+          <div class="if-group">
+            <div class="if-label">Output</div>
+            <div class="if-field">
+              <div class="if-field-name">Frame shape</div>
+              <div class="if-seg" id="seg-frame" role="group" aria-label="Frame shape"></div>
+            </div>
+            <div class="if-field">
+              <div class="if-field-name">Loop length</div>
+              <div class="if-seg" id="seg-loop" role="group" aria-label="Loop length"></div>
+              <div class="if-hint">The motion repeats without a visible jump.</div>
+            </div>
+            <div class="if-field">
+              <div class="if-field-name">Background</div>
+              <div class="if-swatches" id="swatches"></div>
+            </div>
+          </div>
+
+          <div id="controls"></div>
+
+          <button class="btn" id="btn-reset-opts" type="button"><svg class="if-icon" aria-hidden="true"><use href="#i-undo"></use></svg>Reset template settings</button>
+        </div>
+      </div>
+
+      <!-- Template picker: slides over this panel, one template per row -->
+      <div class="if-picker" id="picker" role="dialog" aria-label="Choose a template" aria-hidden="true">
+        <div class="if-picker-head">
+          <h3>Choose a template</h3>
+          <button class="if-iconbtn" id="picker-close" type="button" aria-label="Close template list"><svg class="if-icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+        </div>
+        <div class="if-picker-list" id="picker-list"></div>
+      </div>
+    </aside>
+
+    <!-- Small screens: switch between the two panels -->
+    <div class="if-mtabs" role="group" aria-label="Panels">
+      <a class="if-brand" href="{% url 'landing' %}" aria-label="Back to the home page"><span class="if-brand-mark"></span></a>
+      <button class="if-mtab" type="button" data-panel="images" aria-pressed="true">Images</button>
+      <button class="if-mtab" type="button" data-panel="tweak" aria-pressed="false">Tweak</button>
+    </div>
+  </div>
+
+  <dialog class="if-modal" id="dlg-start" aria-labelledby="start-title">
+    <div class="if-modal-head">
+      <h3 id="start-title">Start with your images</h3>
+      <button class="btn btn-icon" type="button" data-close aria-label="Close"><svg class="if-icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+    </div>
+    <p class="lead">Add your own pictures, or try the studio with samples first. You can change them any time.</p>
+    <div class="if-choices">
+      <button class="if-choice" id="choice-upload" type="button" autofocus>
+        <svg class="if-icon" aria-hidden="true"><use href="#i-upload"></use></svg>
+        <strong>Upload images</strong>
+        <span>JPG, PNG or WebP. Drop files here or click to browse.</span>
+      </button>
+      <button class="if-choice" id="choice-sample" type="button">
+        <svg class="if-icon" aria-hidden="true"><use href="#i-image"></use></svg>
+        <strong>Use sample images</strong>
+        <span>Start with ready-made pictures and swap them later.</span>
+      </button>
+    </div>
+  </dialog>
+
+  <dialog class="if-modal" id="dlg-export" aria-labelledby="export-title">
+    <div class="if-modal-head">
+      <h3 id="export-title">Export your flow</h3>
+      <button class="btn btn-icon" type="button" data-close aria-label="Close"><svg class="if-icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+    </div>
+
+    <div id="export-form">
+      <p class="lead">Your <span id="export-loop">16 second</span> loop is rendered on the server. This usually takes about a minute.</p>
+      <div class="if-stack" style="gap:16px">
+        <div class="if-field">
+          <div class="if-field-name">Format</div>
+          <div class="if-seg" id="exp-format" role="group" aria-label="Format">
+            <button type="button" data-value="mp4" aria-pressed="true">MP4 video</button>
+            <button type="button" data-value="gif" aria-pressed="false">GIF</button>
+          </div>
+        </div>
+        <div class="if-field">
+          <div class="if-field-name">Quality</div>
+          <div class="if-seg" id="exp-size" role="group" aria-label="Quality">
+            <button type="button" data-value="480" aria-pressed="false">Small</button>
+            <button type="button" data-value="720" aria-pressed="true">Standard</button>
+            <button type="button" data-value="1080" aria-pressed="false">HD</button>
+          </div>
+        </div>
+      </div>
+      <p class="if-error" id="export-error" hidden role="alert"></p>
+      <div class="if-modal-actions">
+        <button class="btn" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" id="export-start" type="button">Start export</button>
+      </div>
+    </div>
+
+    <div id="export-run" hidden>
+      <div class="if-export-state">
+        <p id="export-msg" role="status">Starting</p>
+        <div class="if-progress"><i id="export-bar"></i></div>
+        <p class="if-caption">You can keep this window open while it renders.</p>
+      </div>
+    </div>
+
+    <div id="export-done" hidden>
+      <p class="lead">Your file is ready (<span id="export-size"></span>).</p>
+      <div class="if-modal-actions" style="margin-top:0">
+        <button class="btn" id="export-again" type="button">Export another</button>
+        <a class="btn btn-primary" id="export-link" href="#" download><svg class="if-icon" aria-hidden="true"><use href="#i-download"></use></svg>Download</a>
+      </div>
+    </div>
+  </dialog>
+
+  {{ config|json_script:"if-config" }}
+  <script src="{% static 'js/scene.js' %}?v={{ v_scene }}"></script>
+  <script src="{% static 'js/studio.js' %}?v={{ v_studio }}"></script>
+</body>
+</html>

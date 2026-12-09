@@ -1,0 +1,36 @@
+# Public site. Set DOMAIN in .env:
+#   DOMAIN=example.com   -> automatic https
+#   DOMAIN=:80           -> plain http (for testing on an IP address)
+{$DOMAIN::80} {
+	encode zstd gzip
+	request_body {
+		max_size 30MB
+	}
+
+	handle /media/* {
+		root * /srv/data
+		file_server
+	}
+	handle /exports/* {
+		root * /srv/data
+		file_server
+	}
+	handle {
+		reverse_proxy web:8000
+	}
+}
+
+# Internal address for the export worker. It is not published outside Docker.
+http://:8081 {
+	handle /media/* {
+		root * /srv/data
+		file_server
+	}
+	handle /exports/* {
+		root * /srv/data
+		file_server
+	}
+	handle {
+		reverse_proxy web:8000
+	}
+}

@@ -1,0 +1,161 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>{{ title }}</title>
+  <meta name="robots" content="noindex">
+  {% include "studio/_head.html" %}
+  <style>
+    /* Page-only layout for the admin tools. Tokens and components come from style.css. */
+    .ad-main { padding: 32px 0 96px; display: flex; flex-direction: column; gap: 48px; }
+    .ad-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+    .ad-tile { display: flex; flex-direction: column; gap: 8px; padding: 8px; background: var(--if-surface-elevated); border: 1px solid var(--if-border-subtle); border-radius: var(--if-radius); }
+    .ad-tile img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--if-radius); }
+    .ad-row { display: flex; gap: 8px; }
+    .ad-row .btn { flex: 1; }
+    .ad-panel { display: grid; gap: 24px; grid-template-columns: 1fr; }
+    .ad-box { padding: 24px; background: var(--if-surface); border-radius: var(--if-radius); display: flex; flex-direction: column; gap: 16px; }
+    @media (min-width: 900px) { .ad-panel { grid-template-columns: 280px 1fr; } }
+  </style>
+</head>
+<body>
+  {% include "studio/_icons.html" %}
+  <header class="if-header">
+    <a class="if-brand" href="{% url 'landing' %}"><span class="if-brand-mark"></span>{{ brand }} <span class="badge">Admin</span></a>
+    <nav class="if-nav">
+      <a href="/admin/">Django admin</a>
+      <a class="btn btn-primary" href="{% url 'studio' %}" target="_blank" rel="noopener">Open studio</a>
+    </nav>
+  </header>
+
+  <main class="if-wrap ad-main">
+    <section>
+      <div class="if-section-head" style="margin-bottom:24px">
+        <span class="if-label">Sample images</span>
+        <h2>Default images</h2>
+        <p>These show in the studio before someone adds their own. Replace one, or reset it to the original.</p>
+      </div>
+      <div class="ad-grid" id="samples"></div>
+    </section>
+
+    <section>
+      <div class="if-section-head" style="margin-bottom:24px">
+        <span class="if-label">Templates</span>
+        <h2>Template starting values</h2>
+        <p>Choose a template, change how it looks when someone first opens it, then save. Visitors can still tweak everything.</p>
+      </div>
+      <div class="ad-panel">
+        <div class="ad-box">
+          <div class="if-label">Template</div>
+          <div class="if-chips" id="tpl-list" style="flex-direction:column"></div>
+        </div>
+        <div class="ad-box" id="tpl-editor">
+          <p class="if-muted">Pick a template on the left.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  {{ config|json_script:"if-config" }}
+  <script>
+    (function () {
+      var CONFIG = JSON.parse(document.getElementById("if-config").textContent);
+      var csrf = (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || "";
+      var toast = function (m) {
+        var t = document.createElement("div");
+        t.className = "if-toast"; t.textContent = m;
+        document.body.appendChild(t);
+        setTimeout(function () { t.remove(); }, 3000);
+      };
+      var api = function (url, opts) {
+        opts = opts || {};
+        opts.headers = Object.assign({ "X-CSRFToken": csrf }, opts.headers || {});
+        opts.credentials = "same-origin";
+        return fetch(url, opts).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Request failed"); return j; }); });
+      };
+
+      /* Samples */
+      function loadSamples() {
+        api("/api/admin/placeholders/").then(function (d) {
+          var grid = document.getElementById("samples");
+          grid.replaceChildren();
+          d.placeholders.forEach(function (p) {
+            var tile = document.createElement("div");
+            tile.className = "ad-tile";
+            tile.innerHTML = '<img alt="" src="' + p.url + '"><span class="if-caption">' + p.title + '</span>' +
+              '<div class="ad-row"><label class="btn btn-sm" style="cursor:pointer">Replace<input type="file" accept="image/*" class="if-sr"></label>' +
+              '<button class="btn btn-sm" type="button">Reset</button></div>';
+            tile.querySelector("input").addEventListener("change", function (e) {
+              var f = e.target.files[0]; if (!f) return;
+              var fd = new FormData(); fd.append("image", f);
+              api("/api/admin/placeholders/" + p.slot_number + "/", { method: "POST", body: fd })
+                .then(function (r) { toast(r.message); loadSamples(); }).catch(function (x) { toast(x.message); });
+            });
+            tile.querySelector("button").addEventListener("click", function () {
+              api("/api/admin/placeholders/" + p.slot_number + "/reset/", { method: "POST" })
+                .then(function (r) { toast(r.message); loadSamples(); }).catch(function (x) { toast(x.message); });
+            });
+            grid.appendChild(tile);
+          });
+        }).catch(function (x) { toast(x.message); });
+      }
+
+      /* Templates */
+      var current = null;
+      var values = {};
+
+      function renderList() {
+        var list = document.getElementById("tpl-list");
+        list.replaceChildren();
+        CONFIG.templates.forEach(function (t) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "if-chip"; b.textContent = t.name;
+          b.setAttribute("aria-pressed", String(!!current && current.id === t.id));
+          b.addEventListener("click", function () { current = t; values = Object.assign({}, t.options); renderList(); renderEditor(); });
+          list.appendChild(b);
+        });
+      }
+
+      function renderEditor() {
+        var box = document.getElementById("tpl-editor");
+        box.replaceChildren();
+        var h = document.createElement("h3"); h.textContent = current.name; box.appendChild(h);
+        current.controls.forEach(function (c) {
+          var f = document.createElement("div"); f.className = "if-field";
+          if (c.type === "range") {
+            f.innerHTML = '<div class="if-field-row"><label for="a-' + c.key + '">' + c.label + '</label><output></output></div>' +
+              '<input type="range" id="a-' + c.key + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '">';
+            var r = f.querySelector("input"), o = f.querySelector("output");
+            r.value = values[c.key]; o.textContent = r.value + (c.unit || "");
+            r.addEventListener("input", function () { values[c.key] = Number(r.value); o.textContent = r.value + (c.unit || ""); });
+          } else if (c.type === "choice") {
+            f.innerHTML = '<div class="if-field-name">' + c.label + '</div><div class="if-seg"></div>';
+            var seg = f.querySelector(".if-seg");
+            var paint = function () { seg.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(String(values[c.key]) === b.dataset.v)); }); };
+            c.options.forEach(function (op) {
+              var b = document.createElement("button"); b.type = "button"; b.dataset.v = String(op.value); b.textContent = op.label;
+              b.addEventListener("click", function () { values[c.key] = op.value; paint(); });
+              seg.appendChild(b);
+            });
+            paint();
+          } else {
+            f.innerHTML = '<div class="if-switch-row"><label for="a-' + c.key + '">' + c.label + '</label><span class="if-switch"><input type="checkbox" id="a-' + c.key + '"><span></span></span></div>';
+            var cb = f.querySelector("input"); cb.checked = !!values[c.key];
+            cb.addEventListener("change", function () { values[c.key] = cb.checked; });
+          }
+          box.appendChild(f);
+        });
+        var row = document.createElement("div"); row.className = "ad-row";
+        var save = document.createElement("button"); save.className = "btn btn-primary"; save.type = "button"; save.textContent = "Save starting values";
+        save.addEventListener("click", function () {
+          api("/api/admin/templates/" + current.id + "/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ options: values }) })
+            .then(function (r) { current.options = Object.assign({}, values); toast(r.message); }).catch(function (x) { toast(x.message); });
+        });
+        row.appendChild(save); box.appendChild(row);
+      }
+
+      loadSamples();
+      renderList();
+    })();
+  </script>
+</body>
+</html>

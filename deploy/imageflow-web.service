@@ -1,0 +1,18 @@
+[Unit]
+Description=Image Flow web (gunicorn)
+After=network.target redis-server.service
+
+[Service]
+User=imageflow
+Group=imageflow
+WorkingDirectory=/srv/imageflow/app
+EnvironmentFile=/srv/imageflow/app/.env
+Environment=IMAGEFLOW_DATA_DIR=/srv/imageflow/data
+Environment=IMAGEFLOW_EXPORT_BACKEND=rq
+Environment=IMAGEFLOW_RENDER_BASE_URL=http://127.0.0.1:8081
+Environment=PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
+ExecStart=/srv/imageflow/venv/bin/gunicorn imageflow_project.wsgi:application --bind 127.0.0.1:8010 --workers 3 --threads 2 --timeout 60
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
